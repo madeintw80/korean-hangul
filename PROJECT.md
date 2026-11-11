@@ -36,7 +36,7 @@
 ## 部署
 
 - Push `main` 後由 GitHub Pages 自動發布：`https://madeintw80.github.io/korean-hangul/`。
-- Push／發布屬對外動作，需 PM 明確授權。
+- Push／發布屬對外動作：Batnini 有常設 push 授權（Boss 2026-06-13）；Echo／大黑 push 或發布前先問 Boss。
 
 ## 已知風險 / 注意事項
 

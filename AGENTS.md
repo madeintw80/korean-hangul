@@ -1,6 +1,6 @@
 # AGENTS — korean-hangul 協作規則
 
-本 repo 是 **Batnini × Echo × 大黑 多腦協作專案**。最高規則見 `C:/Users/User/agent-workspace/brain/PROTOCOL.md`（多腦協作憲章 v3.1）。
+本 repo 是 **Batnini × Echo × 大黑 多腦協作專案**。最高規則見 `C:/Users/User/agent-workspace/brain/PROTOCOL.md`（多腦協作憲章 v3.5.2）。
 
 ## 動態主導
 
@@ -11,7 +11,7 @@
 ## 收尾
 
 - 更新 CHECKPOINT、TASKS 與必要的 DECISIONS，記錄測試結果，建立清楚 commit。
-- Push、GitHub Pages 發布與其他對外動作需 PM 授權；2026-07-15 的 A 版 UI 任務已獲 PM 明確授權修改與 push。
+- Push、GitHub Pages 發布與其他對外動作：**Batnini 有常設 push 授權**（Boss 2026-06-13，allowlist 該筆 `protection_note` 同）；Echo／大黑 push 或發布前先問 Boss。2026-07-15 的 A 版 UI 任務另獲明確授權修改與 push（歷史）。
 - 機密禁止入 repo；不得讀取 `.env`、`auth.json`、token、密碼或 secrets 類檔案。
 - 不 force push、不改寫歷史、不任意更換既有 vanilla JS PWA 架構。
 
