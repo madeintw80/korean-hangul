@@ -1,6 +1,6 @@
 # AGENTS — korean-hangul 協作規則
 
-本 repo 是 **Batnini × Echo × 大黑 多腦協作專案**。最高規則見 `C:/Users/User/agent-workspace/brain/PROTOCOL.md`（多腦協作憲章 v3.5.2）。
+本 repo 是 **Batnini × Echo × 大黑 × 豬花 多腦協作專案**。最高規則見 `C:/Users/User/agent-workspace/brain/CHARTER.md`（新公司章程 v1.0，舊 `PROTOCOL.md` 封存於 `brain/_archive/`）。
 
 ## 動態主導
 
