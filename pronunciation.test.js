@@ -1,26 +1,23 @@
-/* 韓文發音／注音回歸測試：不載入瀏覽器，只執行 app.js 裡的純函式。 */
+/* 韓文發音／精準台灣注音回歸測試：直接載入 js/hangul-engine.js 與 js/songs-data.js。 */
 'use strict';
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('app.js', 'utf8');
+const root = __dirname;
 const context = vm.createContext({
   console,
   window: {},
-  document: { addEventListener() {} },
-  navigator: {},
-  localStorage: { getItem() { return null; }, setItem() {} },
-  setTimeout,
-  clearTimeout,
+  globalThis: null,
 });
+context.globalThis = context;
 
-vm.runInContext(source, context, { filename: 'app.js' });
+vm.runInContext(fs.readFileSync(path.join(root, 'js', 'hangul-engine.js'), 'utf8'), context, { filename: 'js/hangul-engine.js' });
+vm.runInContext(fs.readFileSync(path.join(root, 'js', 'songs-data.js'), 'utf8'), context, { filename: 'js/songs-data.js' });
+
 const evaluate = expression => vm.runInContext(expression, context);
-
-assert.equal(evaluate('vowelGroups.flatMap(group => group.items).length'), 21, '應有 21 個母音');
-assert.equal(evaluate('consonantGroups.flatMap(group => group.items).length'), 19, '應有 19 個子音');
 
 const pronunciationCases = {
   '가져': '가저',
@@ -98,53 +95,83 @@ const pronunciationCases = {
   '냇가': '내까',
   '깻잎': '깬닙',
   '콧날': '콘날',
+  // NMIXX 歌詞新增詞彙標準發音回歸
+  '닫힌': '다친',
+  '촛불에': '촏뿌레',
+  '불꽃': '불꼳',
+  '꿈속': '꿈쏙',
+  '빌게': '빌께',
+  '끝나지': '끈나지',
+  '잃지': '일치',
+  '않게': '안케',
 };
 
 for (const [written, expected] of Object.entries(pronunciationCases)) {
-  assert.equal(evaluate(`applyPronWord(${JSON.stringify(written)}).pron`), expected, `${written} 的實際唸法`);
+  assert.equal(evaluate(`window.HangulEngine.applyPronWord(${JSON.stringify(written)}).pron`), expected, `${written} 的實際唸法`);
 }
 
+// 精準台灣注音回歸（區分 ㅓ/ㅡ、공/궁、詞首微氣流 ˚、ㅈ/ㅊ 與 ㄧ 系分流、收尾持續音/憋氣音）
 const zhuyinCases = {
-  '차': 'ㄑㄚ',
+  '어': 'ㄜ',
+  '으': '~ㄜ',
+  '의': '~ㄜㄧ',
+  '공': 'ㄍ˚ㄛㄥ',
+  '궁': 'ㄍ˚ㄨㄥ',
+  '용': 'ㄧㄛㄥ',
+  '융': 'ㄧㄨㄥ',
+  '자': 'ㄗ˚ㄚ',
+  '지': 'ㄐ˚ㄧ',
+  '차': 'ㄘㄚ',
   '치': 'ㄑㄧ',
   '시': 'ㄒㄧ',
   '쉬': 'ㄒㄨㄧ',
+  '바보': 'ㄅ˚ㄚ·ㄅㄛ',
+  '까다': '•ㄍㄚ·ㄉㄚ',
   '언': 'ㄜㄣ',
+  '은': '~ㄜㄣ',
   '엉': 'ㄜㄥ',
-  '은': 'ㄜㄣ',
-  '응': 'ㄜㄥ',
-  '안': 'ㄢ',
-  '강': 'ㄍㄤ',
-  '공': 'ㄍㄨㄥ',
-  '앋': 'ㄚ(ㄉ)',
-  '옫': 'ㄛ(ㄉ)',
-  '압': 'ㄚ(ㄅ)',
+  '응': '~ㄜㄥ',
   '언니': 'ㄜㄣ·ㄋㄧ',
+  '안': 'ㄢ',
+  '강': 'ㄍ˚ㄤ',
+  '악': 'ㄚ(ㄍ)',
+  '앋': 'ㄚ(ㄉ)',
+  '압': 'ㄚ(ㄅ)',
+  '알': 'ㄚ-ㄌ',
+  '암': 'ㄚ-ㄇ',
+  '어때?': 'ㄜ·•ㄉㄝ?',
+  'Step을': 'Step~ㄜ-ㄌ',
 };
 
 for (const [hangul, expected] of Object.entries(zhuyinCases)) {
-  assert.equal(evaluate(`zhuWord(${JSON.stringify(hangul)})`), expected, `${hangul} 的注音近似`);
+  assert.equal(evaluate(`window.HangulEngine.zhuWord(${JSON.stringify(hangul)})`), expected, `${hangul} 的精準注音`);
 }
 
-const allMappingsAreDefined = evaluate(`CHO.every(cho => JUNG.every(jung =>
+const allMappingsAreDefined = evaluate(`window.HangulEngine.CHO.every(cho => window.HangulEngine.JUNG.every(jung =>
   ['', 'ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅇ'].every(jong => {
-    const output = zhuSyl({ cho, jung, jong });
-    return typeof output === 'string' && output.length > 0 && !output.includes('undefined');
+    const a = window.HangulEngine.zhuSyl({ cho, jung, jong }, true);
+    const b = window.HangulEngine.zhuSyl({ cho, jung, jong }, false);
+    return typeof a === 'string' && a.length > 0 && !a.includes('undefined')
+      && typeof b === 'string' && b.length > 0 && !b.includes('undefined');
   })
 ))`);
-assert.equal(allMappingsAreDefined, true, '19×21×8 的注音組合都必須有輸出');
+assert.equal(allMappingsAreDefined, true, '19×21×8 詞首／詞中注音組合都必須有輸出');
 
 assert.equal(
-  evaluate(`songs.find(item => item.song === 'Supernova').lines.find(line => line.han.includes('커져가')).pron`),
-  '거세게 커저가 Ah Oh Ay'
+  evaluate(`window.HANGUL_NMIXX_DATA.songs.find(item => item.id === 'birthday-wish').lines[0].pron`),
+  '서로 다른 차워네 트메 널 마주해'
 );
 assert.equal(
-  evaluate(`songs.find(item => item.song === 'LEMONADE').lines.find(line => line.han.startsWith('겁 없이')).pron`),
-  '거법씨 Walk my way'
+  evaluate(`window.HANGUL_NMIXX_DATA.songs.find(item => item.id === 'blue-valentine').lines.find(line => line.han.startsWith('붉게')).pron`),
+  '불께 타오르다 한순가네 시거가'
 );
 assert.equal(
-  evaluate(`songs.find(item => item.song === 'Love Me Like This').lines.find(line => line.han.startsWith('맘속')).pron`),
+  evaluate(`window.HANGUL_NMIXX_DATA.songs.find(item => item.id === 'love-me-like-this').lines.find(line => line.han.startsWith('맘속')).pron`),
   '맘쏙 Fireworks'
 );
+assert.equal(
+  evaluate(`window.HANGUL_NMIXX_DATA.songs.find(item => item.id === 'oo').lines[0].pron`),
+  '영과 이레 미로가 보여?'
+);
 
-console.log(`PASS: 21 母音、19 子音、${Object.keys(pronunciationCases).length} 組變音、15 組注音與 3,192 組合覆蓋`);
+console.log(`PASS: ${Object.keys(pronunciationCases).length} 組變音、${Object.keys(zhuyinCases).length} 組精準注音與 3,192×2 組合覆蓋`);

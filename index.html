@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>한글 Studio v3.3.3 Preview — 60 分鐘韓文速通</title>
-<meta name="description" content="約 60 分鐘學會韓文 40 音，再用母子組合表、收尾音與 12 類標準發音規則練到真的會讀">
+<title>한글 Studio v4.0.0 — Candy 速通 × NMIXX 歌詞教室</title>
+<meta name="description" content="用 Candy 象形記憶法與精準台灣注音速通韓文 40 音、收尾音與標準音變，再用 NMIXX 15 首代表作實戰跟讀">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#11100f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,28 +12,28 @@
 <meta name="apple-mobile-web-app-title" content="한글 Studio">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
-<link rel="stylesheet" href="style.css?v=3.3.3">
+<link rel="stylesheet" href="style.css?v=4.0.0">
 </head>
 <body>
 <div class="app-shell">
   <header class="masthead">
     <div class="brand" aria-label="한글 Studio"><strong>한글</strong><span>Studio</span></div>
-    <div class="issue">PUBLIC PREVIEW<br>COURSE v3.3.3 / TAIWAN</div>
+    <div class="issue">EDITION v4.0.0<br>CANDY × NMIXX / TAIWAN</div>
   </header>
 
   <section class="hero course-hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow">THE 60-MINUTE HANGUL START</p>
+      <p class="eyebrow">THE 60-MINUTE HANGUL × NMIXX STUDIO</p>
       <h1 id="hero-title">一小時<br><em>讀懂</em>韓文</h1>
-      <p class="today">先抓聲音家族，再把母音、收尾與音變接起來。</p>
+      <p class="today">先用象形口訣與精準台灣注音抓穩 40 音，再用 NMIXX 15 首歌曲與個人歌詞課本唱到滾瓜爛熟。</p>
     </div>
     <div class="hero-stats" aria-label="課程內容摘要">
       <div class="stat"><small>Basic letters</small><strong>40<span> SOUNDS</span></strong></div>
-      <div class="stat pink"><small>Final sounds</small><strong>07<span> BATCHIM</span></strong></div>
+      <div class="stat pink"><small>NMIXX songs</small><strong>15<span> TRACKS</span></strong></div>
     </div>
   </section>
 
-  <div class="ticker" aria-hidden="true"><span>SEE IT / HEAR IT / BUILD IT / TEST IT — 40 SOUNDS — SYLLABLE MATRIX — BATCHIM — SOUND CHANGES — SEE IT / HEAR IT / BUILD IT / TEST IT —&nbsp;</span></div>
+  <div class="ticker" aria-hidden="true"><span>SEE IT / HEAR IT / BUILD IT / SING NMIXX — 40 SOUNDS — PRECISION ZHUYIN — BATCHIM — SOUND CHANGES — SEE IT / HEAR IT / BUILD IT / SING NMIXX —&nbsp;</span></div>
 
   <nav class="primary-tabs" aria-label="主要學習區" role="tablist">
     <button class="primary-tab active" role="tab" aria-selected="true" data-view="course-view"><span>速通課程</span><small>Learn</small></button>
@@ -41,7 +41,7 @@
     <button class="primary-tab" role="tab" aria-selected="false" data-view="final-view"><span>收尾音</span><small>Batchim</small></button>
     <button class="primary-tab" role="tab" aria-selected="false" data-view="sound-change-view"><span>音變</span><small>Changes</small></button>
     <button class="primary-tab" role="tab" aria-selected="false" data-view="course-quiz-view"><span>測驗</span><small>Test</small></button>
-    <button class="primary-tab" role="tab" aria-selected="false" data-view="toolbox-view"><span>K-pop 實戰</span><small>Practice</small></button>
+    <button class="primary-tab" role="tab" aria-selected="false" data-view="toolbox-view"><span>NMIXX 實戰</span><small>NMIXX</small></button>
   </nav>
 
   <section class="sound-ribbon" aria-label="發音設定">
@@ -61,7 +61,7 @@
   </section>
 
   <div class="hidden-voice-controls" hidden>
-    <button id="checkUpdate">檢查 App 更新</button>
+    <button id="checkUpdate" type="button">檢查 App 更新</button>
   </div>
 
   <main class="v3-main">
@@ -69,8 +69,8 @@
       <div class="quick-start">
         <div>
           <p class="eyebrow">START HERE / 01</p>
-          <h2>從完全不會，到能自己拼讀。</h2>
-          <p>九關建立 40 音心智地圖；學完不是背表，而是看見新音節也知道怎麼拆。</p>
+          <h2>從零基礎，到見字就能拼讀。</h2>
+          <p>九關照著 Candy 教學邏輯走：先用「哥德不識字」與「衛生紙測試法」分出氣流，再把口型、Y/W 行母音與 NMIXX 實詞串成一張心智圖。</p>
         </div>
         <div class="course-progress-card">
           <div class="progress-meta"><span id="courseProgressText">0 / 9 關</span><strong id="coursePercent">0%</strong></div>
@@ -78,6 +78,7 @@
           <button id="courseStart" class="big-btn" type="button">開始第一關</button>
         </div>
       </div>
+      <div id="zhuyinLegendCourse"></div>
       <div id="lessonList" class="lesson-map" aria-label="課程地圖"></div>
       <article id="lessonStage" class="lesson-stage" aria-live="polite"></article>
     </section>
@@ -86,21 +87,25 @@
       <header class="view-heading">
         <p class="eyebrow">BUILD THE SOUND / 02</p>
         <h2>母子組合表</h2>
-        <p>子音看左邊、母音看上面；交叉點就是一個能直接唸的韓文字。點格子聽音，點列標題播放整列。</p>
+        <p>把子音當聲母、母音當韻母，像九九乘法表一樣相乘拼讀。點格子聽單音，點列標題連續聽整排。</p>
       </header>
       <div id="matrixFilters" class="filter-chips" aria-label="組合表分類"></div>
       <div class="matrix-toolbar">
-        <label><input id="matrixRoman" type="checkbox" checked> 顯示羅馬拼音</label>
+        <div class="matrix-checks">
+          <label><input id="matrixZhuyin" type="checkbox" checked> 顯示精準台灣注音</label>
+          <label><input id="matrixRoman" type="checkbox" checked> 顯示羅馬拼音</label>
+        </div>
         <span id="matrixNow" aria-live="polite">先選一個格子開始</span>
       </div>
+      <div id="zhuyinLegendMatrix"></div>
       <div id="syllableMatrix" class="matrix-scroll"></div>
     </section>
 
     <section id="final-view" class="view-panel" role="tabpanel">
       <header class="view-heading">
         <p class="eyebrow">SOUND AT THE BOTTOM / 03</p>
-        <h2>先聽七音，再拆雙收音</h2>
-        <p>先逐一聽 ㄱ、ㄴ、ㅁ、ㅇ、ㄹ、ㄷ、ㅂ 的單獨收尾；再看 11 種雙收音如何依後方音節改變。</p>
+        <h2>先分兩組聽七音，再用口訣破雙收音</h2>
+        <p>響亮持續音（ㅇ/ㄴ/ㅁ/ㄹ）能拉長，憋氣音（ㄱ/ㄷ/ㅂ）卡住不爆破；雙收音記住「老公・老婆・老媽」口訣一次看懂。</p>
       </header>
       <div id="batchimCourse"></div>
     </section>
@@ -108,9 +113,10 @@
     <section id="sound-change-view" class="view-panel" role="tabpanel">
       <header class="view-heading">
         <p class="eyebrow">MOVE THE SOUND / 04</p>
-        <h2>12 類標準發音</h2>
-        <p>從連音、收尾與五類子音變化，繼續學實詞前代表音、ㄴ 添加音、사이시옷、母音讀法、字母名稱與長短音。</p>
+        <h2>12 類標準發音（分層學）</h2>
+        <p>先掌握追劇、唱 NMIXX 歌詞最常撞見的「新手必學 Top 6」，熟了再展開其餘 6 類進階詞典規則。</p>
       </header>
+      <div id="soundChangeTiers" class="filter-chips tier-chips" aria-label="音變學習分層"></div>
       <div id="soundChangeFilters" class="filter-chips" aria-label="音變分類"></div>
       <section id="soundChangeCourse" class="sound-change-stage" aria-live="polite"></section>
     </section>
@@ -118,8 +124,8 @@
     <section id="course-quiz-view" class="view-panel" role="tabpanel">
       <header class="view-heading">
         <p class="eyebrow">PROVE IT / 05</p>
-        <h2>不是看過，是要真的會讀</h2>
-        <p>拆字、聽音、收尾與音變四種題型都會先念一次；音變題要選出真正聽到的念法，也能隨時重播。</p>
+        <h2>不是看過，是要耳朵真的聽得出來</h2>
+        <p>六種全朗讀測驗涵蓋拆字、聽音、鬆緊送「三音辨別」、收尾、音變與「弱點複習」。</p>
       </header>
       <div id="courseQuizModes" class="filter-chips" aria-label="測驗類型"></div>
       <section class="course-quiz-card">
@@ -128,37 +134,55 @@
         <button id="courseQuizReplay" class="mini-btn" type="button" hidden>🔊 再聽一次</button>
         <div id="courseQuizOptions" class="course-quiz-options"></div>
         <div id="courseQuizFeedback" class="course-quiz-feedback" aria-live="polite"></div>
-        <div class="course-quiz-footer"><span id="courseQuizScore">答對 0 ／ 共 0 題</span><button id="courseQuizNext" class="big-btn" type="button" hidden>下一題</button></div>
+        <div class="course-quiz-footer">
+          <span id="courseQuizScore">答對 0 ／ 共 0 題</span>
+          <div class="course-quiz-footer-btns">
+            <button id="courseQuizClearMistakes" class="mini-btn" type="button" hidden>清空弱點</button>
+            <button id="courseQuizNext" class="big-btn" type="button" hidden>下一題</button>
+          </div>
+        </div>
       </section>
     </section>
 
     <section id="toolbox-view" class="view-panel toolbox-view" role="tabpanel">
       <div class="studio-layout">
         <section class="main-stage">
-          <div class="section-head"><h2>K-pop<br>實戰</h2><span>06 / PRACTICE</span></div>
-          <nav class="tabs kpop-tabs" aria-label="K-pop 實戰分類" role="tablist">
-            <button id="track-idols" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-idols" data-target="tab-idols"><span>女團拼讀</span><small>Idols</small></button>
-            <button id="track-lyrics" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-lyrics" data-target="tab-lyrics"><span>歌詞</span><small>Lyrics</small></button>
+          <div class="section-head"><h2>NMIXX<br>實戰</h2><span>06 / NMIXX STUDIO</span></div>
+          <nav class="tabs kpop-tabs" aria-label="NMIXX 實戰分類" role="tablist">
+            <button id="track-idols" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-idols" data-target="tab-idols"><span>NMIXX 成員與應援</span><small>Members</small></button>
+            <button id="track-lyrics" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-lyrics" data-target="tab-lyrics"><span>NMIXX 歌詞教室</span><small>Lyrics</small></button>
           </nav>
           <div class="practice-content">
-            <div class="pronunciation-note" role="note"><strong>注音是口型起點，不是韓語標準音。</strong><span>ㅓ／ㅡ／ㅢ 在國語裡沒有精準對應；（ㄍ／ㄉ／ㄅ）表示收尾卡住、不爆破；• 表示緊音。</span></div>
+            <div id="zhuyinLegendNmixx"></div>
             <section id="tab-idols" class="tab-content active" role="tabpanel" aria-labelledby="track-idols"></section>
             <section id="tab-lyrics" class="tab-content" role="tabpanel" aria-labelledby="track-lyrics"></section>
           </div>
         </section>
-        <aside class="studio-sidebar" aria-label="K-pop 實戰說明">
-          <section class="editor-note"><p class="eyebrow">AFTER THE COURSE</p><h2>學完字母，<br>直接拿歌來讀。</h2><p>主課程負責帶路；這裡只留女團名稱與歌詞拼音，把剛學會的聲音放進真正喜歡的內容。</p></section>
-          <section class="mixtape-card"><div class="mixtape-no">A1</div><div><small>K-POP REWARD</small><strong>選一句副歌<br>找出剛學會的音</strong></div></section>
+        <aside class="studio-sidebar" aria-label="NMIXX 實戰說明">
+          <section class="editor-note">
+            <p class="eyebrow">NSWER CLASSROOM</p>
+            <h2>學完 40 音，<br>直接唱 NMIXX。</h2>
+            <p>這裡收錄 NMIXX 六位成員、NSWER 應援語與 15 首代表作；還可把整首歌放進「我的整首歌詞課本」，分段盲讀跟唱。</p>
+          </section>
+          <section class="mixtape-card">
+            <div class="mixtape-no">N1</div>
+            <div><small>NSWER STUDY TIP</small><strong>開 🔁 單句循環<br>配 🙈 盲讀挑戰最有效</strong></div>
+          </section>
         </aside>
       </div>
     </section>
   </main>
 
-  <footer><strong>한글 Studio v3.3.3-preview</strong><span>公開預覽版・三內建女聲全覆蓋＋歌詞區安全修正</span></footer>
+  <footer><strong>한글 Studio v4.0.0</strong><span>Candy 速通 × 精準台灣注音 × NMIXX 實戰教室</span></footer>
 </div>
-<script src="audio/manifest.js?v=3.3.3"></script>
-<script src="app.js?v=3.3.3"></script>
-<script src="course-data.js?v=3.3.3"></script>
-<script src="course.js?v=3.3.3"></script>
+<script src="js/version.js?v=4.0.0"></script>
+<script src="audio/manifest.js?v=4.0.0"></script>
+<script src="js/hangul-engine.js?v=4.0.0"></script>
+<script src="js/audio-player.js?v=4.0.0"></script>
+<script src="js/course-data.js?v=4.0.0"></script>
+<script src="js/songs-data.js?v=4.0.0"></script>
+<script src="js/course-ui.js?v=4.0.0"></script>
+<script src="js/kpop-ui.js?v=4.0.0"></script>
+<script src="js/sw-register.js?v=4.0.0"></script>
 </body>
 </html>

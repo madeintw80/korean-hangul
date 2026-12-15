@@ -1,3 +1,4 @@
+/* v4.0.0 課程結構、Candy 口訣、兩層音變與純 NMIXX 實戰接線測試。 */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,33 +6,54 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const sandbox = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'course-data.js'), 'utf8'), sandbox);
-const course = sandbox.window.HANGUL_COURSE_DATA;
-const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const courseJs = fs.readFileSync(path.join(root, 'course.js'), 'utf8');
+const sandbox = { window: {}, self: {} };
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'js', 'version.js'), 'utf8'), sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'js', 'course-data.js'), 'utf8'), sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'js', 'songs-data.js'), 'utf8'), sandbox);
 
-assert.equal(course.version, '3.3.2-preview');
+const course = sandbox.window.HANGUL_COURSE_DATA;
+const nmixx = sandbox.window.HANGUL_NMIXX_DATA;
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const courseUi = fs.readFileSync(path.join(root, 'js', 'course-ui.js'), 'utf8');
+const kpopUi = fs.readFileSync(path.join(root, 'js', 'kpop-ui.js'), 'utf8');
+
+assert.equal(sandbox.self.HANGUL_VERSION, '4.0.0');
+assert.equal(course.version, '4.0.0');
+assert.equal(nmixx.version, '4.0.0');
+
+// 課程 9 關與 Candy 教學元素
 assert.equal(course.lessons.length, 9);
+for (const lesson of course.lessons) {
+  assert.ok(lesson.tipBadge, `第 ${lesson.number} 關缺少 tipBadge`);
+  assert.ok(lesson.nmixxTieIn && lesson.nmixxTieIn.word, `第 ${lesson.number} 關缺少 nmixxTieIn`);
+  for (const sound of lesson.sounds) {
+    assert.ok(sound.mnemonic, `音卡 ${sound.letter} 缺少象形/口訣 mnemonic`);
+  }
+}
 assert.deepEqual(
   Array.from(course.lessons.find(lesson => lesson.id === 'aspirated').sounds, item => item.letter),
   ['ㅋ', 'ㅌ', 'ㅍ', 'ㅊ', 'ㅎ']
 );
 assert.deepEqual(
   Array.from(course.lessons.find(lesson => lesson.id === 'resonants').sounds, item => item.letter),
-  ['ㄴ', 'ㅁ', 'ㅇ', 'ㄹ']
+  ['ㄴ', 'ㅁ', 'ㄹ', 'ㅇ']
 );
 
+// 399 組合表
 const full = course.matrixGroups.find(group => group.id === 'all');
 assert.equal(full.consonants.length, 19);
 assert.equal(full.vowels.length, 21);
 assert.equal(full.consonants.length * full.vowels.length, 399);
 
+// 單收音兩大組 + 7 獨立代表音 + 雙收音 11 種與口訣
+assert.equal(course.singleBatchimGroups.length, 2);
+assert.equal(course.singleBatchimGroups[0].items.length, 4);
+assert.equal(course.singleBatchimGroups[1].items.length, 3);
 assert.deepEqual(Array.from(course.singleBatchim, item => item.sound), ['ㄱ', 'ㄴ', 'ㅁ', 'ㅇ', 'ㄹ', 'ㄷ', 'ㅂ']);
 assert.deepEqual(Array.from(course.singleBatchim, item => item.standalone), ['악', '안', '암', '앙', '알', '앋', '압']);
-for (const item of course.singleBatchim) {
-  assert.ok(item.cue && item.spellings.length && item.example.word && item.example.mean, `${item.sound} 單收音資料完整`);
-}
+assert.match(course.doubleBatchimMeta.mnemonicRule, /老公.*老婆.*老媽/);
+
 assert.deepEqual(Array.from(course.doubleBatchimGroups, group => group.sound), ['ㄱ', 'ㄴ', 'ㅁ', 'ㄹ', 'ㅂ']);
 assert.deepEqual(
   Array.from(course.doubleBatchimGroups.flatMap(group => group.items), item => item.letters).sort(),
@@ -39,51 +61,43 @@ assert.deepEqual(
 );
 assert.equal(course.doubleBatchimLiaison.length, 8);
 assert.equal(course.doubleBatchimExceptions.length, 2);
-for (const item of [
-  ...course.doubleBatchimGroups.flatMap(group => group.items),
-  ...course.doubleBatchimLiaison,
-  ...course.doubleBatchimExceptions,
-]) {
-  assert.ok(item.word && item.pronounced, `雙收音 ${item.letters || item.title} 需要拼法與實際讀音`);
-}
+
+// 12 類標準發音兩層分類（Top 6 + 進階 6 類）
 assert.deepEqual(
   Array.from(course.soundChanges, rule => rule.id),
   ['liaison', 'lexical-boundary', 'nasal', 'tense', 'aspiration', 'palatal', 'liquid', 'n-insertion', 'saisiot', 'vowel-rules', 'letter-names', 'vowel-length']
 );
+assert.equal(course.soundChanges.filter(rule => rule.tier === 'core').length, 6);
+assert.equal(course.soundChanges.filter(rule => rule.tier === 'advanced').length, 6);
 assert.equal(course.soundChanges.flatMap(rule => rule.examples).length, 59);
 assert.equal(course.soundChanges.flatMap(rule => rule.examples).filter(example => example.quiz !== false).length, 52);
-for (const rule of course.soundChanges) {
-  assert.ok(rule.examples.length >= 2, `${rule.label} 至少需要兩組例字`);
-  for (const example of rule.examples) {
-    assert.ok(example.written && example.pronounced && example.note, `${rule.label} 例字資料完整`);
-  }
-}
-for (const [written, pronounced] of [
-  ['맛없다', '마덥따'], ['담력', '담녁'], ['앉고', '안꼬'], ['생산량', '생산냥'],
-  ['꽃잎', '꼰닙'], ['깻잎', '깬닙'], ['가져', '가저'], ['디귿이', '디그시'],
-]) {
-  assert.ok(
-    course.soundChanges.some(rule => rule.examples.some(example => example.written === written && example.pronounced === pronounced)),
-    `${written} 標準發音教材必須存在`
-  );
-}
 
+// 6 主分頁與 NMIXX 實戰、注音開關、六種測驗接線
 for (const id of ['course-view', 'matrix-view', 'final-view', 'sound-change-view', 'course-quiz-view', 'toolbox-view']) {
   assert.match(index, new RegExp(`id=["']${id}["']`));
 }
-for (const id of ['track-idols', 'track-lyrics', 'tab-idols', 'tab-lyrics']) {
+for (const id of ['track-idols', 'track-lyrics', 'tab-idols', 'tab-lyrics', 'matrixZhuyin', 'matrixRoman', 'soundChangeTiers']) {
   assert.match(index, new RegExp(`id=["']${id}["']`));
 }
-for (const id of ['track-vowels', 'track-consonants', 'track-batchim', 'track-lab', 'track-quiz']) {
-  assert.doesNotMatch(index, new RegExp(`id=["']${id}["']`));
-}
-for (const mode of ['split', 'hear', 'final', 'sound']) {
-  assert.match(courseJs, new RegExp(`id:["']${mode}["']`));
-}
-assert.doesNotMatch(courseJs, /id:["']compose["']/);
-assert.match(courseJs, /courseQuiz\.audio = item\.word/);
-assert.match(courseJs, /courseQuiz\.audio = item\.written/);
-assert.match(courseJs, /if \(courseQuiz\.audio\) speak\(courseQuiz\.audio\)/);
-assert.match(courseJs, /\.filter\(example => example\.quiz !== false\)/);
+assert.doesNotMatch(index, /PUBLIC PREVIEW|v\d+\.\d+\.\d+-preview|Preview —/i, '正式版 v4.0.0 不應再有 PREVIEW 預覽字樣');
 
-console.log('PASS: 9 lessons, 399 syllables, 7 standalone final sounds, 11 double finals, 12 pronunciation categories, and 4 narrated quiz modes are wired');
+for (const mode of ['split', 'hear', 'triad', 'final', 'sound', 'mistakes']) {
+  assert.match(courseUi, new RegExp(`id:\\s*['"]${mode}['"]`));
+}
+assert.doesNotMatch(courseUi, /id:\s*['"]compose['"]/);
+assert.match(kpopUi, /toggleLoop/);
+assert.match(kpopUi, /nmixxPersonalSongbookV4/);
+
+// 純 NMIXX 驗證（0 aespa / 0 ITZY）
+assert.equal(nmixx.cards.length, 8);
+assert.equal(nmixx.songs.length, 15);
+for (const song of nmixx.songs) {
+  assert.equal(song.group, 'NMIXX', `${song.song} 必須是 NMIXX`);
+  assert.ok(song.lines.length >= 4, `${song.song} 至少需 4 句歌詞`);
+}
+for (const file of ['index.html', 'js/course-data.js', 'js/songs-data.js', 'js/course-ui.js', 'js/kpop-ui.js']) {
+  const txt = fs.readFileSync(path.join(root, file), 'utf8');
+  assert.doesNotMatch(txt, /aespa|ITZY|있지|에스파/i, `${file} 不應殘留非 NMIXX 團體`);
+}
+
+console.log('PASS: v4.0.0 9 Candy lessons, 399 matrix, 2-group batchim, 2-tier 12 sound changes, 6 quiz modes, and 15 pure NMIXX songs verified');

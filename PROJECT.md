@@ -1,52 +1,45 @@
 # PROJECT — korean-hangul
 
-建立：2026-07-15（雙腦 SSOT）  
+建立：2026-07-15（多腦 SSOT）｜v4.0.0 重構：2026-12-15
 狀態：Active
 
 ## 目標
 
-- 用約 60 分鐘的順序課程，讓完全初學者先建立韓文 40 音、母子組合、七種代表收尾音與雙收音規則的拼讀能力。
-- 課後以 K-pop 女團、團名與歌詞繼續練韓文字母、發音與變音。
-- 成功標準：手機能順著課程快速學習、桌面可清楚瀏覽完整組合表，發音、進度與離線 PWA 穩定。
+- 以 Candy 教學邏輯（象形口訣、口型漸小、衛生紙測送氣、響音／憋氣音分組、雙收音「公婆媽」口訣）搭配精準台灣注音，在約 60 分鐘順序課程建立韓文 40 音、母子組合、收尾音與標準音變的拼讀能力。
+- 課後以**純 NMIXX** 實戰（團名／NSWER／6 位成員／應援短語＋15 首精選代表作）與本機「我的整首歌詞課本」繼續練韓文發音、變音與盲讀。
+- 成功標準：手機能順著課程與歌詞教室快速跟唱、桌面清楚瀏覽完整 399 組合表，三套內建女聲、進度與離線 PWA 穩定。
 
 ## 架構
 
-- `index.html`：頁面骨架、學習分類、發音控制台。
-- `style.css`：responsive UI 與互動狀態。
-- `app.js`：資料、Sarah／Olivia／Emily 內建發音、變音、測驗、歌詞與 DOM render。
-- `course-data.js`：九關 40 音課程、組合表分類、七種可單獨播放的代表收尾音、11 個雙收音規則與 12 類標準發音資料。
-- `course.js`：課程進度、19 × 21 組合表、單／雙收音與音變教材，以及四種自動朗讀測驗。
-- `audio/`：Sarah／Olivia／Emily 固定教材 MP3 與唯一對應表 `manifest.js`。
-- `sw.js`／`manifest.json`：PWA、離線快取與更新。
-- 技術：vanilla HTML／CSS／JavaScript；Supertonic 3 預生成音檔。前端不呼叫 Cloudflare／Gemini，也不使用 Web Speech API。
+- `index.html` / `style.css`：A 版 K-pop Editorial Studio 視覺骨架與響應式排版。
+- `js/version.js`：唯一版號與 Service Worker cache 名稱（`4.0.0` / `hangul-v4.0.0`）。
+- `js/hangul-engine.js`：韓文組拆字、`《標準發音法》`音變引擎、羅馬拼音與重構後的精準台灣注音引擎（區分 `ㅓ/ㅡ`、`공/궁`、詞首鬆音微氣流 `˚`、`ㅈ/ㅉ/ㅊ` 與 `ㅣ` 系分流、不爆破與持續收尾音）。
+- `js/audio-player.js`：Sarah／Olivia／Emily 三套內建 Supertonic 3 MP3 專屬播放器（含 `🔁 單句循環` 與選用本機歌詞包掛載；嚴禁 Web Speech／裝置 TTS fallback）。
+- `js/course-data.js` / `js/course-ui.js`：9 關 Candy 速通課程、19×21 組合表、兩大組單收音＋雙收音口訣、兩層（新手 Top 6＋進階 6 類）標準發音、6 模式朗讀測驗（含三音辨別與連對兩次清除的弱點複習）。
+- `js/songs-data.js` / `js/kpop-ui.js`：純 NMIXX 成員／應援＋15 首代表作（`🙈 盲讀挑戰`、`🔁 單句循環`、逐字跟讀）＋本機多首整首歌詞課本（含 JSON 匯出入、strict DOM 防 XSS）。
+- `js/sw-register.js` / `sw.js` / `manifest.json`：PWA 離線快取與更新提示（修正初次安裝接管不誤觸重載）。
+- `tools/extract_audio_texts.mjs`、`tools/sync_audio.py`、`tools/build_personal_songbook.py`：教材反推、語境化裁切補音與本機整首歌詞課本建置工具（個人全文歌本置於 gitignored `local-songbooks/`）。
+- `audio/`：Sarah／Olivia／Emily 固定教材 MP3 與唯一對應表 `audio/manifest.js`。
 
 ## 執行方式
 
-- 本機：在 repo 根目錄啟動任意靜態 HTTP server，再開啟首頁。
-- 不需 build、不需安裝相依；本機可直接測 UI 與三個內建女聲。
-- 內建自然女聲不需金鑰；自由貼上的教材外文字只做發音拆解，不自動合成語音。
+- 本機：在 repo 根目錄執行 `python -m http.server 8080`（或任意靜態 HTTP server），再開啟 `http://127.0.0.1:8080/`；若已建置 `local-songbooks/` 個人語音包，可開 `?local=1` 或於課本內按載入。
+- 零前端 build、零前端套件相依。
 
 ## 測試
 
-- 靜態結構、732 段 manifest／2,196 個 MP3、719 段可點擊固定內容三聲線全覆蓋、511 段語境化短音標記、核心離線快取與版本一致性檢查。
-- 課程資料：九關、399 個母子組合、七種有獨立發音的代表收尾音、11 個雙收音及其連音／例外、12 類標準發音與四種自動朗讀測驗模式。
-- Browser smoke：390×844、1280×720、六個主學習區、K-pop 兩個 tab、TTS、進度、組合表、音變、測驗與 console error。
-- PWA：manifest、service worker assets 與 CACHE 版本。
+- `node pronunciation.test.js`：83 組標準音變＋29 組精準注音＋3,192×2 詞首／詞中組合。
+- `node course.test.mjs`：9 關 Candy 課程、399 組合表、兩大組單收音、雙收音口訣、兩層 12 類標準發音、6 種測驗、15 首純 NMIXX（0 `aespa`／0 `ITZY`）。
+- `node audio-assets.test.mjs`：783 段 manifest／2,349 個 MP3、1,542 核心快取檔、707 段語境化短音、磁碟無孤兒 MP3、零裝置 TTS。
+- `node pwa-assets.test.mjs`：`js/version.js`、模組載入順序、PWA 圖示與 `sw.js` 一致性。
+- `node cf-tts-worker/worker.test.mjs`：歷史 Worker 回歸（前端未使用）。
 
 ## 部署
 
 - Push `main` 後由 GitHub Pages 自動發布：`https://madeintw80.github.io/korean-hangul/`。
 - Push／發布屬對外動作：Batnini 有常設 push 授權（Boss 2026-06-13）；Echo／大黑 push 或發布前先問 Boss。
 
-## 已知風險 / 注意事項
-
-- 固定內容若漏進 manifest，App 會明確顯示缺檔，不會改用裝置女聲；`audio-assets.test.mjs` 會直接阻擋這類回歸。
-- 單一音節／短詞若直接獨立合成，神經 TTS 仍可能出現音色漂移；這些內容必須先放進韓文提示語境生成，再按停頓裁切。
-- 歌詞逐字音檔採首次連線載入後 cache-first；課程核心音檔則由 Service Worker 預先快取。
-- Service worker 若未 bump CACHE，舊使用者可能看不到更新。
-
 ## 固定教材語音更新規則
 
-- 新增或修改任何固定教材文字時，Sarah／Olivia／Emily 三套預生成 MP3、`audio/manifest.js`、Service Worker 核心快取與 `audio-assets.test.mjs` 必須同批更新。
-- 測驗音節、歌詞點讀與逐字跟讀的短音必須列入 `contextualShortTexts`，以語境化生成流程製作；逐字播放不得低於能保留原聲線的 0.88x。
-- 固定教材不可把 Web Speech／裝置聲線 fallback 當作完成；教材外的自由文字也不 fallback，只提供文字拆解。
+- 新增或修改任何固定教材文字時，必須執行 `py -3.14 tools/sync_audio.py` 同步更新 Sarah／Olivia／Emily 三套預生成 MP3、`audio/manifest.js`、Service Worker 核心快取與 `node audio-assets.test.mjs`。
+- 單字／短音節必須走韓文語境前導句生成並裁切，列入 `contextualShortTexts`；嚴禁退回裝置女聲。

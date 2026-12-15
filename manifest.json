@@ -1,7 +1,7 @@
 {
-  "name": "한글 Studio — 60 分鐘韓文速通",
+  "name": "한글 Studio — Candy 速通 × NMIXX 歌詞教室",
   "short_name": "한글 Studio",
-  "description": "從 40 音、母子組合到收尾音，用課程、表格與測驗真正學會拼讀韓文",
+  "description": "用 Candy 象形記憶法與精準台灣注音速通韓文 40 音、收尾音與標準音變，再用 NMIXX 15 首代表作實戰跟讀",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

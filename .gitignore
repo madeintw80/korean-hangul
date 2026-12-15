@@ -13,3 +13,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 個人整首歌詞本與本機語音包（避免版權全文進公開 git）
+local-songbooks/
