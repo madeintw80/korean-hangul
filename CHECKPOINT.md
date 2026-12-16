@@ -1,11 +1,22 @@
 # CHECKPOINT
 
-Updated: 2026-12-15T23:48:00+08:00
+Updated: 2026-12-16T19:01:00+08:00
 Task Lead: DaHey
-Status: complete（本機 v4.0.0 全測過關，依 4A 待 Boss 試用後決定是否 push）
+Status: complete（Boss 2026-12-16 18:57「直接push吧」授權 → 已 push 並驗證公開站 v4.0.0 上線）
 Branch: main
-Last verified implementation commit: 見本機最新 [dahey] v4.0.0 commit（`git log -1`）
-Last published commit: 8a95d24（公開站目前仍為 v3.3.3，待 Boss 拍板 4A 後再 push v4.0.0）
+Last verified implementation commit: 758ee97
+Last published commit: 758ee97
+
+## v4.0.0 public publication receipt
+
+- Boss 2026-12-16 18:57 明確授權「直接push吧」後執行 `git push origin main`：`15370aa..758ee97  main -> main`（快轉推送）。
+- 公開站 `https://madeintw80.github.io/korean-hangul/`（以 `?verify=<epoch>` ＋ `Cache-Control: no-cache` 實測全數過關）：
+  - 首頁 `index.html`：HTTP `200`，標題為 `한글 Studio v4.0.0`，無 `PUBLIC PREVIEW` 字樣、無 `app.js` 引用。
+  - `js/version.js`：HTTP `200`，含 `HANGUL_VERSION = '4.0.0'` 與 `hangul-v4.0.0`。
+  - `sw.js`：HTTP `200`，含 `js/version.js` 與 `audio/manifest.js`。
+  - `audio/manifest.js`：HTTP `200`，JSON 解析 `version = 4.0.0`、`783` 段 texts、`2,349` 個 MP3 檔。
+  - NMIXX 新曲實檔 `40ed47f39bd035fb.mp3`（〈긴 소원〉`잊지 않길 널 위한 긴 소원을 빌게`）：`sarah`（`23,829` bytes）、`olivia`（`21,346` bytes）、`emily`（`23,323` bytes）三聲線皆 HTTP `200`。
+  - 已移除舊單體 `app.js`：HTTP `404`。
 
 ## v4.0.0 Candy × 精準注音 × 純 NMIXX 全面重構（本機完工）
 
@@ -37,4 +48,4 @@ Last published commit: 8a95d24（公開站目前仍為 v3.3.3，待 Boss 拍板 
 - **Playwright 真實瀏覽器煙霧測試（`verify_browser.py`）**：
   - Mobile `390×844`：6 大分頁全測，零水平溢出（`scrollWidth <= clientWidth`），console error／warning `0`。
   - Desktop `1280×720`：Candy 第 1–2 關互動與 `지우` 播音、399 組合表與 `자`/`지`/`으` 注音驗證、收尾音兩大組與「公婆媽」口訣、兩層 12 類音變、6 測驗（三音辨別＋弱點複習連對兩次清空）、純 NMIXX 15 首（Olivia／Emily 實播 MP3 HTTP 200）、單句循環、盲讀挑戰與個人課本 self-XSS 防護＋重整持久化全數通過；console error／warning `0`、HTTP >= 400 `0`。
-  - 對外：**未 push、未上線**（待 Boss 試用滿意後再授權 `git push origin main`）。
+  - 對外：**已 push `origin/main`（`758ee97`）並完成 GitHub Pages 公開站 `v4.0.0` 與三聲線新 MP3 實測驗收**。

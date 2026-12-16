@@ -72,10 +72,11 @@
 - [x] DaHey（v4.0.0）對照 Candy 教學片（`ri7EdX6cPcM`）1,285 段逐字稿重寫 9 關課程（含 NMIXX 實戰彩蛋）、兩組單收音＋雙收音口訣、兩層 12 類音變與 6 模式測驗（新增三音辨別＋弱點連對兩次清除）。
 - [x] DaHey（v4.0.0）轉為純 NMIXX 實戰（8 成員／應援卡＋15 首代表作含 2026 新曲＋`🔁 單句循環`＋`🙈 盲讀挑戰`＋個人整首歌詞課本＋`tools/build_personal_songbook.py`），移除舊團並以 Supertonic 3 同步 783 段／2,349 MP3。
 - [x] DaHey（v4.0.0）本機 5 支 Node 測試與手機 `390×844`／桌機 `1280×720` Playwright 煙霧驗收全數通過（僅本機、尚未 push）。
+- [x] Boss 2026-12-16 18:57 明確授權直接 push v4.0.0；DaHey push main（758ee97）並完成公開站首頁、v4.0.0 SW/manifest、783 段／2,349 MP3 與三聲線 NMIXX 新曲實檔驗收。
 
 ## Pending（待 Boss 確認）
 
-- [ ] Boss 試用本機 v4.0.0 後拍板是否 `git push origin main` 上線。
+- 無。
 
 ## Backlog / 之後再說
 
