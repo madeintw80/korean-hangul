@@ -1,11 +1,20 @@
 # CHECKPOINT
 
-Updated: 2026-12-18T12:59:00+08:00
+Updated: 2026-12-18T13:13:30+08:00
 Task Lead: DaHey
-Status: complete（v4.1.0 本機完成私有 Cloudflare Pages 直傳建置與全曲自動打包工具，含 v4.0.1 歌單點擊修復並全測過關；未 push、未部署，待 Boss 登入 Wrangler 並確認部署）
+Status: complete（Boss 2026-12-18 13:11「push」授權 → 已 push v4.1.0 並驗證公開站上線，15 首點歌修復已生效）
 Branch: main
-Last verified implementation commit: 見本機最新 [dahey] v4.1.0 commit（`git log -1`）
-Last published commit: 758ee97
+Last verified implementation commit: 8dc491c
+Last published commit: 8dc491c
+
+## v4.1.0 public publication receipt
+
+- Boss 2026-12-18 13:11 明確授權「push」後執行 `git push origin main`：`66fecdb..8dc491c  main -> main`（快轉推送，僅含程式碼與工具；`local-songbooks/` 與 `dist/` 未進入版控）。
+- 公開站 `https://madeintw80.github.io/korean-hangul/`（以 `?verify=<epoch>` ＋ `Cache-Control: no-cache` 實測全數過關）：
+  - 首頁 `index.html`：HTTP `200`，標題為 `한글 Studio v4.1.0` 並引入 `js/kpop-ui.js?v=4.1.0`。
+  - `js/version.js`：HTTP `200`，含 `4.1.0` 與 `hangul-v4.1.0`。
+  - `sw.js`：HTTP `200`，含 `v=4.1.0` 與 `response.type === 'basic'` 快取防護。
+  - `js/kpop-ui.js`：HTTP `200`，含 `getAllSongs`、`import-txt-btn`，且 `pointerdown` 區段無 `.setPointerCapture(` 誤捕。
 
 ## v4.1.0 私有 Cloudflare Pages 直傳與個人全曲自動併入（本機完工，未部署）
 

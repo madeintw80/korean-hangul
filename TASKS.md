@@ -75,11 +75,11 @@
 - [x] Boss 2026-12-16 18:57 明確授權直接 push v4.0.0；DaHey push main（758ee97）並完成公開站首頁、v4.0.0 SW/manifest、783 段／2,349 MP3 與三聲線 NMIXX 新曲實檔驗收。
 - [x] DaHey（v4.0.1）修復 NMIXX 歌單橫列在 pointerdown 立即 setPointerCapture 導致桌機滑鼠點不動任何歌曲的問題，升版 hangul-v4.0.1，補靜態與 Chromium 全 15 首＋拖曳回歸測試全數通過（僅本機、尚未 push）。
 - [x] DaHey（v4.1.0）完成私有 Cloudflare Pages 直傳管線（`tools/build_personal_songbook.py`＋`tools/build_private_dist.py`＋`tools/deploy_cf_pages.ps1`＋`PRIVATE_DEPLOY.md`）、主歌單自動併入全曲與「全曲」標籤篩選、網頁 `.txt` 一鍵匯入及 Cloudflare Access PWA 防護；5 支 Node 測試、`dist/` 乾跑與完整 Playwright 全數過關（僅本機、未部署）。
+- [x] Boss 2026-12-18 13:11 明確授權 push；DaHey push main（8dc491c，含 v4.0.1 15 首歌單點擊修復與 v4.1.0 .txt 匯入／私有打包工具）並完成公開站首頁、v4.1.0 SW、version.js 與 kpop-ui.js 實測驗收。
 
 ## Pending（待 Boss 確認）
 
-- [ ] Boss 放入整首歌詞 `.txt` 到 `local-songbooks/`，執行一次 `bunx wrangler login` 並確認 Cloudflare Pages 專案名後部署私人網站（`tools/deploy_cf_pages.ps1`）。
-- [ ] Boss 視需要在 GitHub 後台將公開 repo 改為 Private（停用公開 GitHub Pages）。
+- 無（若日後想加整首全歌詞並改走私有站點，依 PRIVATE_DEPLOY.md 進行即可）。
 
 ## Backlog / 之後再說
 
