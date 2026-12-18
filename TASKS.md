@@ -73,10 +73,11 @@
 - [x] DaHey（v4.0.0）轉為純 NMIXX 實戰（8 成員／應援卡＋15 首代表作含 2026 新曲＋`🔁 單句循環`＋`🙈 盲讀挑戰`＋個人整首歌詞課本＋`tools/build_personal_songbook.py`），移除舊團並以 Supertonic 3 同步 783 段／2,349 MP3。
 - [x] DaHey（v4.0.0）本機 5 支 Node 測試與手機 `390×844`／桌機 `1280×720` Playwright 煙霧驗收全數通過（僅本機、尚未 push）。
 - [x] Boss 2026-12-16 18:57 明確授權直接 push v4.0.0；DaHey push main（758ee97）並完成公開站首頁、v4.0.0 SW/manifest、783 段／2,349 MP3 與三聲線 NMIXX 新曲實檔驗收。
+- [x] DaHey（v4.0.1）修復 NMIXX 歌單橫列在 pointerdown 立即 setPointerCapture 導致桌機滑鼠點不動任何歌曲的問題，升版 hangul-v4.0.1，補靜態與 Chromium 全 15 首＋拖曳回歸測試全數通過（僅本機、尚未 push）。
 
 ## Pending（待 Boss 確認）
 
-- 無。
+- [ ] Boss 確認是否 push v4.0.1 歌單點擊修復上線。
 
 ## Backlog / 之後再說
 

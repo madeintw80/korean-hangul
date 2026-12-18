@@ -1,4 +1,4 @@
-/* PWA manifest、圖示、Service Worker 與 v4.0.0 模組版本一致性測試。 */
+/* PWA manifest、圖示、Service Worker 與 v4.0.1 模組版本一致性測試。 */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,9 +11,9 @@ const versionJs = fs.readFileSync(path.join(root, 'js', 'version.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const generator = fs.readFileSync(path.join(root, 'generate_icons.py'), 'utf8');
 
-assert.match(versionJs, /HANGUL_VERSION = '4\.0\.0'/);
-assert.match(versionJs, /HANGUL_CACHE_NAME = 'hangul-v4\.0\.0'/);
-assert.match(index, /<title>한글 Studio v4\.0\.0/);
+assert.match(versionJs, /HANGUL_VERSION = '4\.0\.1'/);
+assert.match(versionJs, /HANGUL_CACHE_NAME = 'hangul-v4\.0\.1'/);
+assert.match(index, /<title>한글 Studio v4\.0\.1/);
 assert.doesNotMatch(index, /PUBLIC PREVIEW|v\d+\.\d+\.\d+-preview|Preview —/i);
 
 const expectedIcons = [
@@ -47,16 +47,16 @@ assert.deepEqual(
 );
 
 for (const mod of [
-  'style.css?v=4.0.0',
-  'js/version.js?v=4.0.0',
-  'audio/manifest.js?v=4.0.0',
-  'js/hangul-engine.js?v=4.0.0',
-  'js/audio-player.js?v=4.0.0',
-  'js/course-data.js?v=4.0.0',
-  'js/songs-data.js?v=4.0.0',
-  'js/course-ui.js?v=4.0.0',
-  'js/kpop-ui.js?v=4.0.0',
-  'js/sw-register.js?v=4.0.0',
+  'style.css?v=4.0.1',
+  'js/version.js?v=4.0.1',
+  'audio/manifest.js?v=4.0.1',
+  'js/hangul-engine.js?v=4.0.1',
+  'js/audio-player.js?v=4.0.1',
+  'js/course-data.js?v=4.0.1',
+  'js/songs-data.js?v=4.0.1',
+  'js/course-ui.js?v=4.0.1',
+  'js/kpop-ui.js?v=4.0.1',
+  'js/sw-register.js?v=4.0.1',
 ]) {
   assert.ok(index.includes(mod), `index.html 缺少 ${mod}`);
   const bare = mod.split('?')[0];
@@ -69,4 +69,4 @@ assert.ok(index.indexOf('js/hangul-engine.js') < index.indexOf('js/course-ui.js'
 assert.ok(index.indexOf('js/songs-data.js') < index.indexOf('js/kpop-ui.js'));
 assert.doesNotMatch(generator, /BASE\s*=\s*r?["']C:\\\\Users/i);
 
-console.log('PASS: favicon, v4.0.0 modules, sw.js cache, and PWA icons are wired');
+console.log('PASS: favicon, v4.0.1 modules, sw.js cache, and PWA icons are wired');

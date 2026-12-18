@@ -370,31 +370,54 @@
       }
     }, { passive: false });
 
+    let pointerActive = false;
+    let isDragging = false;
     let dragStartX = 0;
     let dragStartLeft = 0;
     let suppressClick = false;
+    const finishDrag = event => {
+      if (!pointerActive) return;
+      pointerActive = false;
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      if (isDragging) {
+        isDragging = false;
+        chips.classList.remove('dragging');
+        if (event && typeof event.pointerId === 'number' && chips.hasPointerCapture(event.pointerId)) {
+          chips.releasePointerCapture(event.pointerId);
+        }
+        setTimeout(() => { suppressClick = false; }, 0);
+      } else {
+        suppressClick = false;
+      }
+    };
     chips.addEventListener('pointerdown', event => {
       if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      pointerActive = true;
+      isDragging = false;
       dragStartX = event.clientX;
       dragStartLeft = chips.scrollLeft;
       suppressClick = false;
-      chips.classList.add('dragging');
-      chips.setPointerCapture(event.pointerId);
+      // 必須等滑鼠真的拖移超過門檻才 capture；若在 pointerdown 立刻 setPointerCapture，
+      // Chromium 會把 pointerup／click 改派到父層 .song-chips，導致所有 .song-chip 按鈕點不動。
+      window.addEventListener('pointerup', finishDrag, { once: true });
+      window.addEventListener('pointercancel', finishDrag, { once: true });
     });
     chips.addEventListener('pointermove', event => {
-      if (!chips.classList.contains('dragging')) return;
+      if (!pointerActive) return;
       const delta = event.clientX - dragStartX;
-      if (Math.abs(delta) > 5) suppressClick = true;
+      if (!isDragging) {
+        if (Math.abs(delta) <= 5) return;
+        isDragging = true;
+        suppressClick = true;
+        chips.classList.add('dragging');
+        chips.setPointerCapture(event.pointerId);
+      }
       chips.scrollLeft = dragStartLeft - delta;
     });
-    const finishDrag = event => {
-      if (!chips.classList.contains('dragging')) return;
-      chips.classList.remove('dragging');
-      if (chips.hasPointerCapture(event.pointerId)) chips.releasePointerCapture(event.pointerId);
-      setTimeout(() => { suppressClick = false; }, 0);
-    };
     chips.addEventListener('pointerup', finishDrag);
     chips.addEventListener('pointercancel', finishDrag);
+    chips.addEventListener('lostpointercapture', finishDrag);
     chips.addEventListener('click', event => {
       if (!suppressClick) return;
       event.preventDefault();

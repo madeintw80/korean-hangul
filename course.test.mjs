@@ -18,7 +18,7 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const courseUi = fs.readFileSync(path.join(root, 'js', 'course-ui.js'), 'utf8');
 const kpopUi = fs.readFileSync(path.join(root, 'js', 'kpop-ui.js'), 'utf8');
 
-assert.equal(sandbox.self.HANGUL_VERSION, '4.0.0');
+assert.equal(sandbox.self.HANGUL_VERSION, '4.0.1');
 assert.equal(course.version, '4.0.0');
 assert.equal(nmixx.version, '4.0.0');
 
@@ -87,6 +87,16 @@ for (const mode of ['split', 'hear', 'triad', 'final', 'sound', 'mistakes']) {
 assert.doesNotMatch(courseUi, /id:\s*['"]compose['"]/);
 assert.match(kpopUi, /toggleLoop/);
 assert.match(kpopUi, /nmixxPersonalSongbookV4/);
+
+// 防止歌單橫列在 pointerdown 立即 setPointerCapture，否則 Chromium 會吃掉子按鈕 .song-chip 的 click
+const pointerDownIdx = kpopUi.indexOf("chips.addEventListener('pointerdown'");
+const pointerMoveIdx = kpopUi.indexOf("chips.addEventListener('pointermove'");
+const pointerUpIdx = kpopUi.indexOf("chips.addEventListener('pointerup'");
+assert.ok(pointerDownIdx > 0 && pointerMoveIdx > pointerDownIdx && pointerUpIdx > pointerMoveIdx);
+const pointerDownBlock = kpopUi.slice(pointerDownIdx, pointerMoveIdx).replace(/\/\/.*$/gm, '');
+const pointerMoveBlock = kpopUi.slice(pointerMoveIdx, pointerUpIdx).replace(/\/\/.*$/gm, '');
+assert.doesNotMatch(pointerDownBlock, /\.setPointerCapture\s*\(/, 'pointerdown 不可直接呼叫 setPointerCapture');
+assert.match(pointerMoveBlock, /Math\.abs\(delta\)[\s\S]*\.setPointerCapture\s*\(/, '須等拖移超過門檻才在 pointermove 呼叫 setPointerCapture');
 
 // 純 NMIXX 驗證（0 aespa / 0 ITZY）
 assert.equal(nmixx.cards.length, 8);

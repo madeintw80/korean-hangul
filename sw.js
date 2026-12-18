@@ -1,10 +1,10 @@
 /* =====================================================================
-   Service Worker — 離線快取與 App 內一鍵更新（v4.0.0）
+   Service Worker — 離線快取與 App 內一鍵更新（v4.0.1）
    ===================================================================== */
-importScripts('./js/version.js?v=4.0.0', './audio/manifest.js?v=4.0.0');
+importScripts('./js/version.js?v=4.0.1', './audio/manifest.js?v=4.0.1');
 
-const CACHE = self.HANGUL_CACHE_NAME || 'hangul-v4.0.0';
-const V = self.HANGUL_VERSION || '4.0.0';
+const CACHE = self.HANGUL_CACHE_NAME || 'hangul-v4.0.1';
+const V = self.HANGUL_VERSION || '4.0.1';
 const CORE_AUDIO = (self.HANGUL_AUDIO && self.HANGUL_AUDIO.coreFiles || []).map(path => './' + path);
 
 const ASSETS = [

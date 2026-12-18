@@ -87,7 +87,7 @@ for (const rel of frontendFiles) {
 }
 
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /version\.js\?v=4\.0\.0/);
+assert.match(sw, /version\.js\?v=4\.0\.1/);
 assert.match(sw, /CORE_AUDIO/);
 
 console.log(`PASS: v4.0.0 ${Object.keys(manifest.texts).length} texts × 3 voices = ${manifest.files.length} MP3 files (${manifest.coreFiles.length} core, ${contextualSet.size} contextual)`);

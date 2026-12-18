@@ -1,11 +1,19 @@
 # CHECKPOINT
 
-Updated: 2026-12-16T19:01:00+08:00
+Updated: 2026-12-18T12:46:00+08:00
 Task Lead: DaHey
-Status: complete（Boss 2026-12-16 18:57「直接push吧」授權 → 已 push 並驗證公開站 v4.0.0 上線）
+Status: complete（v4.0.1 本機修復歌單滑鼠點擊被 setPointerCapture 吃掉問題並全測過關；未 push，待 Boss 確認推送）
 Branch: main
-Last verified implementation commit: 758ee97
+Last verified implementation commit: 見本機最新 [dahey] v4.0.1 commit（`git log -1`）
 Last published commit: 758ee97
+
+## v4.0.1 歌單點擊修復（本機完工，未 push）
+
+- **根因**：`js/kpop-ui.js` 沿用舊版 `v3.3` 的歌單橫列拖曳邏輯，在桌機滑鼠剛按下（`pointerdown`）就對父層 `.song-chips` 立即呼叫 `setPointerCapture`，導致 Chromium 把 `pointerup`／`click` 改派給 `.song-chips`，15 顆子按鈕 `.song-chip` 全部點不動（按上方捲動條外的 `入門慢歌 ★` 篩選鈕會自動選該分類第 1 首 `너는 달 (Sing to the Moon)`，因此看起來像只能點這首）。
+- **修復**：改為滑鼠真的橫向拖曳超過 `5px` 才進入 `isDragging` 並呼叫 `setPointerCapture`（含 `window` `pointerup`/`pointercancel` 與 `lostpointercapture` 清理）；`js/version.js`、`sw.js`、`index.html` 升版為 `4.0.1`／`hangul-v4.0.1`。
+- **驗收（僅本機、未 push）**：
+  - `node --check` 與 5 支 Node 測試全數 PASS（`course.test.mjs` 新增靜態回歸斷言防止 `pointerdown` 再誤用 `setPointerCapture`，`pwa-assets.test.mjs` 與 `audio-assets.test.mjs` 同步驗收 `v4.0.1`）。
+  - Playwright Chromium（桌機 `1280×720` ＋ 手機 `390×844`）實測全部 15 首歌皆可用滑鼠點開切換、篩選切換正常、滑鼠拖曳捲動不會誤切歌曲、拖完後立刻點擊下一首也正常，console error 與 HTTP >= 400 均為 `0`，殘留無頭進程 `0`。
 
 ## v4.0.0 public publication receipt
 
