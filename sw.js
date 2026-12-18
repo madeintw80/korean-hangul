@@ -1,10 +1,10 @@
 /* =====================================================================
-   Service Worker — 離線快取與 App 內一鍵更新（v4.0.1）
+   Service Worker — 離線快取與 App 內一鍵更新（v4.1.0）
    ===================================================================== */
-importScripts('./js/version.js?v=4.0.1', './audio/manifest.js?v=4.0.1');
+importScripts('./js/version.js?v=4.1.0', './audio/manifest.js?v=4.1.0');
 
-const CACHE = self.HANGUL_CACHE_NAME || 'hangul-v4.0.1';
-const V = self.HANGUL_VERSION || '4.0.1';
+const CACHE = self.HANGUL_CACHE_NAME || 'hangul-v4.1.0';
+const V = self.HANGUL_VERSION || '4.1.0';
 const CORE_AUDIO = (self.HANGUL_AUDIO && self.HANGUL_AUDIO.coreFiles || []).map(path => './' + path);
 
 const ASSETS = [
@@ -54,7 +54,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin && url.pathname.includes('/audio/')) {
     e.respondWith(
       caches.match(e.request).then(hit => hit || fetch(e.request).then(response => {
-        if (response.ok) {
+        if (response.ok && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put(e.request, copy));
         }

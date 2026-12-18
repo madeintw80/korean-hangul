@@ -181,3 +181,5 @@ footer{min-height:70px;padding:16px;display:flex;align-items:center;justify-cont
   .lesson-tip-badge{margin-inline:12px}
   .song-classroom-banner{padding:14px}
 }
+.full-song-badge{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--pink);background:var(--pink);color:var(--ink);font:900 9px/1.2 "Courier New",monospace;letter-spacing:.04em;vertical-align:middle}
+.song-chip.active .full-song-badge{background:var(--pink);color:var(--ink)}

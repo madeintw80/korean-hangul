@@ -17,15 +17,55 @@
 
   const PRACTICED_KEY = 'nmixxPracticedLinesV4';
   const SONGBOOK_KEY = 'nmixxPersonalSongbookV4';
+  const META_LINE_RE = /^@(id|title|album|year|level|difficulty|tags)\s*:/i;
 
   let lyricsMode = 'songs';      // 'songs' | 'songbook'
-  let songFilter = 'all';        // 'all' | 'beginner' | 'recent'
+  let songFilter = 'all';        // 'all' | 'beginner' | 'recent' | 'full'
   let currentSongId = DATA.songs[0].id;
   let blindMode = false;
   let practicedMap = loadJson(PRACTICED_KEY, {});
   let personalBooks = loadPersonalBooks();
   let currentBookId = personalBooks.length ? personalBooks[0].id : null;
   let editingBookId = null;      // null | 'new' | bookId
+
+  function normalizeSongTitle(title) {
+    return String(title || '').trim().toLowerCase();
+  }
+
+  // 自動整合內建歌單與 local-songbooks/songs-pack.js（同歌名／同 id 以完整全曲取代精華卡）
+  function getAllSongs() {
+    const builtIns = Array.isArray(DATA.songs) ? DATA.songs : [];
+    const locals = Array.isArray(global.HANGUL_LOCAL_SONGS) ? global.HANGUL_LOCAL_SONGS : [];
+    if (!locals.length) return builtIns;
+
+    const merged = builtIns.map(item => ({ ...item }));
+    const extraSongs = [];
+    locals.forEach(localSong => {
+      if (!localSong || !Array.isArray(localSong.lines) || !localSong.lines.length) return;
+      const matchIdx = merged.findIndex(
+        b => b.id === localSong.id || normalizeSongTitle(b.song) === normalizeSongTitle(localSong.song)
+      );
+      if (matchIdx >= 0) {
+        const base = merged[matchIdx];
+        const useCustomTags = Array.isArray(localSong.focusTags)
+          && localSong.focusTags.length
+          && !(localSong.focusTags.length === 1 && localSong.focusTags[0] === '全曲');
+        merged[matchIdx] = {
+          ...base,
+          ...localSong,
+          album: localSong.album && localSong.album !== '個人全曲課本' ? localSong.album : base.album,
+          year: localSong.year || base.year,
+          level: localSong.level && localSong.level !== '全曲練習' ? localSong.level : base.level,
+          difficulty: localSong.difficulty || base.difficulty,
+          focusTags: useCustomTags ? localSong.focusTags : (base.focusTags || ['全曲']),
+          isFullSong: true,
+        };
+      } else {
+        extraSongs.push({ ...localSong, isFullSong: true });
+      }
+    });
+    return [...extraSongs, ...merged];
+  }
 
   function loadJson(key, fallback) {
     try {
@@ -275,9 +315,10 @@
     root.innerHTML = '';
     stopSpeak();
 
+    const allSongs = getAllSongs();
     const modeRow = el('div', 'mode-chips');
     [
-      ['songs', `🎵 NMIXX ${DATA.songs.length} 首精選教室`],
+      ['songs', `🎵 NMIXX ${allSongs.length} 首精選教室`],
       ['songbook', `📖 我的整首歌詞課本${personalBooks.length ? ` (${personalBooks.length})` : ''}`],
     ].forEach(([mode, label]) => {
       const btn = el('button', 'mode-chip' + (lyricsMode === mode ? ' active' : ''), label);
@@ -291,29 +332,37 @@
     else renderSongbookMode(root);
   }
 
-  function getFilteredSongs() {
-    if (songFilter === 'beginner') return DATA.songs.filter(s => s.difficulty === 'beginner');
-    if (songFilter === 'recent') return DATA.songs.filter(s => s.year >= 2025);
-    return DATA.songs;
+  function getFilteredSongs(allSongs) {
+    const list = allSongs || getAllSongs();
+    if (songFilter === 'beginner') return list.filter(s => s.difficulty === 'beginner');
+    if (songFilter === 'recent') return list.filter(s => s.year >= 2025);
+    if (songFilter === 'full') return list.filter(s => Boolean(s.isFullSong));
+    return list;
   }
 
   function renderSongMode(root) {
+    const allSongs = getAllSongs();
+    const fullCount = allSongs.filter(s => Boolean(s.isFullSong)).length;
+    if (songFilter === 'full' && fullCount === 0) songFilter = 'all';
+
     const intro = el('p', 'tab-intro');
-    intro.textContent = '15 首純 NMIXX 歌曲教室：點單字聽語境化原音、🔁 單句循環練到熟，或開 🙈 盲讀挑戰測試自己看不看拼音唸不唸得出來。';
+    intro.textContent = `${allSongs.length} 首純 NMIXX 歌曲教室${fullCount ? `（含 ${fullCount} 首個人全曲歌詞）` : ''}：點單字聽語境化原音、🔁 單句循環練到熟，或開 🙈 盲讀挑戰測試自己看不看拼音唸不唸得出來。`;
     root.appendChild(intro);
 
-    // 難度與年代篩選
+    // 難度、年代與全曲篩選
     const filterRow = el('div', 'filter-chips nmixx-song-filters');
-    [
-      ['all', `全部 ${DATA.songs.length} 首`],
+    const filters = [
+      ['all', `全部 ${allSongs.length} 首`],
       ['beginner', '入門慢歌 ★'],
       ['recent', '2025–2026 新歌'],
-    ].forEach(([fid, label]) => {
+    ];
+    if (fullCount > 0) filters.push(['full', `全曲 (${fullCount})`]);
+    filters.forEach(([fid, label]) => {
       const b = el('button', 'filter-chip' + (songFilter === fid ? ' active' : ''), label);
       b.type = 'button';
       b.onclick = () => {
         songFilter = fid;
-        const list = getFilteredSongs();
+        const list = getFilteredSongs(allSongs);
         if (!list.some(s => s.id === currentSongId) && list.length) currentSongId = list[0].id;
         renderLyrics();
       };
@@ -321,8 +370,8 @@
     });
     root.appendChild(filterRow);
 
-    const visibleSongs = getFilteredSongs();
-    const song = visibleSongs.find(s => s.id === currentSongId) || visibleSongs[0] || DATA.songs[0];
+    const visibleSongs = getFilteredSongs(allSongs);
+    const song = visibleSongs.find(s => s.id === currentSongId) || visibleSongs[0] || allSongs[0];
     currentSongId = song.id;
 
     // 選歌橫列（箭頭＋滾輪＋滑鼠拖曳＋置中）
@@ -339,8 +388,10 @@
     visibleSongs.forEach(s => {
       const b = el('button', 'song-chip' + (s.id === song.id ? ' active' : ''));
       b.type = 'button';
+      const metaSpan = el('span', 'sc-group', `${s.year} · ${s.level}`);
+      if (s.isFullSong) metaSpan.appendChild(el('span', 'full-song-badge', '全曲'));
       b.append(
-        el('span', 'sc-group', `${s.year} · ${s.level}`),
+        metaSpan,
         document.createTextNode(s.song)
       );
       b.onclick = () => { currentSongId = s.id; renderLyrics(); };
@@ -443,10 +494,9 @@
 
     const banner = el('div', 'song-classroom-banner');
     const bannerTop = el('div', 'song-classroom-meta');
-    bannerTop.append(
-      el('div', null, `${song.album} · ${song.year} · ${song.level}`),
-      progressEl
-    );
+    const metaLeft = el('div', null, `${song.album} · ${song.year} · ${song.level}`);
+    if (song.isFullSong) metaLeft.appendChild(el('span', 'full-song-badge', '全曲'));
+    bannerTop.append(metaLeft, progressEl);
     const titleEl = el('h3', 'song-classroom-title', `${song.group} — ${song.song}`);
     const tagsRow = el('div', 'song-focus-tags');
     (song.focusTags || []).forEach(tag => tagsRow.appendChild(el('span', 'focus-tag', `# ${tag}`)));
@@ -479,12 +529,21 @@
   /* ---------------------------------------------------------------------
      我的整首歌詞課本（個人 Multi-Song 筆記本，永不上公開 Git）
      --------------------------------------------------------------------- */
+  function extractMetaTitle(raw) {
+    const lines = String(raw || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    for (const line of lines) {
+      const m = line.trim().match(/^@title\s*:\s*(.+)$/i);
+      if (m && m[1].trim()) return m[1].trim();
+    }
+    return '';
+  }
+
   function parseSongbookRaw(raw) {
     const sections = [];
     let current = { name: '歌詞練習', lines: [] };
-    String(raw || '').split(/\r?\n/).forEach(rawLine => {
+    String(raw || '').replace(/^\uFEFF/, '').split(/\r?\n/).forEach(rawLine => {
       const trimmed = rawLine.trim();
-      if (!trimmed) return;
+      if (!trimmed || META_LINE_RE.test(trimmed)) return;
       const secMatch = trimmed.match(/^\[(.+)\]$/);
       if (secMatch) {
         if (current.lines.length) sections.push(current);
@@ -506,7 +565,7 @@
 
   function renderSongbookMode(root) {
     const intro = el('p', 'tab-intro');
-    intro.textContent = '把任何整首 NMIXX 歌詞貼到自己的本機課本（支援 [Verse 1]／[Chorus] 分段與「韓文 | 中文」格式），自動標註實際唸法、精準台灣注音與變音拆解。資料只存在你的裝置，不會上傳公開站。';
+    intro.textContent = '把任何整首 NMIXX 歌詞貼上或匯入 .txt 到自己的本機課本（支援 [Verse 1]／[Chorus] 分段、@title: 與「韓文 | 中文」格式），自動標註實際唸法、精準台灣注音與變音拆解。';
     root.appendChild(intro);
 
     // 課本管理列
@@ -514,6 +573,31 @@
     const addBtn = el('button', 'big-btn', '＋ 新增整首歌');
     addBtn.type = 'button';
     addBtn.onclick = () => { editingBookId = 'new'; renderLyrics(); };
+
+    const txtInput = el('input');
+    txtInput.type = 'file';
+    txtInput.accept = '.txt,text/plain';
+    txtInput.hidden = true;
+    txtInput.onchange = async () => {
+      const file = txtInput.files && txtInput.files[0];
+      if (!file) return;
+      try {
+        const raw = (await file.text()).replace(/^\uFEFF/, '').trim();
+        txtInput.value = '';
+        if (!raw) return;
+        const parsedTitle = extractMetaTitle(raw) || file.name.replace(/\.txt$/i, '');
+        const newBook = { id: 'book-' + Date.now(), title: parsedTitle, raw, updatedAt: Date.now() };
+        personalBooks.unshift(newBook);
+        currentBookId = newBook.id;
+        editingBookId = null;
+        savePersonalBooks();
+        renderLyrics();
+      } catch (_) {}
+    };
+
+    const importTxtBtn = el('button', 'mini-btn import-txt-btn', '📂 匯入 .txt 歌詞');
+    importTxtBtn.type = 'button';
+    importTxtBtn.onclick = () => txtInput.click();
 
     const exportBtn = el('button', 'mini-btn', '⬇ 匯出備份');
     exportBtn.type = 'button';
@@ -558,7 +642,7 @@
     blindBtn.type = 'button';
     blindBtn.onclick = () => { blindMode = !blindMode; renderLyrics(); };
 
-    topBar.append(addBtn, exportBtn, importBtn, importInput, blindBtn);
+    topBar.append(addBtn, importTxtBtn, txtInput, exportBtn, importBtn, importInput, blindBtn);
     root.appendChild(topBar);
 
     // 歌本清單 chips

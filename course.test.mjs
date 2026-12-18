@@ -18,7 +18,7 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const courseUi = fs.readFileSync(path.join(root, 'js', 'course-ui.js'), 'utf8');
 const kpopUi = fs.readFileSync(path.join(root, 'js', 'kpop-ui.js'), 'utf8');
 
-assert.equal(sandbox.self.HANGUL_VERSION, '4.0.1');
+assert.equal(sandbox.self.HANGUL_VERSION, '4.1.0');
 assert.equal(course.version, '4.0.0');
 assert.equal(nmixx.version, '4.0.0');
 
@@ -97,6 +97,14 @@ const pointerDownBlock = kpopUi.slice(pointerDownIdx, pointerMoveIdx).replace(/\
 const pointerMoveBlock = kpopUi.slice(pointerMoveIdx, pointerUpIdx).replace(/\/\/.*$/gm, '');
 assert.doesNotMatch(pointerDownBlock, /\.setPointerCapture\s*\(/, 'pointerdown 不可直接呼叫 setPointerCapture');
 assert.match(pointerMoveBlock, /Math\.abs\(delta\)[\s\S]*\.setPointerCapture\s*\(/, '須等拖移超過門檻才在 pointermove 呼叫 setPointerCapture');
+
+// v4.1.0 私有全曲整合、.txt 匯入與 Cloudflare Access PWA 安全防護檢查
+assert.match(kpopUi, /HANGUL_LOCAL_SONGS/);
+assert.match(kpopUi, /import-txt-btn/);
+assert.match(kpopUi, /META_LINE_RE/);
+const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+assert.match(swSrc, /response\.type\s*===\s*'basic'/);
+assert.match(index, /<link\s+rel="manifest"\s+href="manifest\.json"\s+crossorigin="use-credentials">/);
 
 // 純 NMIXX 驗證（0 aespa / 0 ITZY）
 assert.equal(nmixx.cards.length, 8);

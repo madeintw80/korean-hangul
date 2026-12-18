@@ -1,11 +1,27 @@
 # CHECKPOINT
 
-Updated: 2026-12-18T12:46:00+08:00
+Updated: 2026-12-18T12:59:00+08:00
 Task Lead: DaHey
-Status: complete（v4.0.1 本機修復歌單滑鼠點擊被 setPointerCapture 吃掉問題並全測過關；未 push，待 Boss 確認推送）
+Status: complete（v4.1.0 本機完成私有 Cloudflare Pages 直傳建置與全曲自動打包工具，含 v4.0.1 歌單點擊修復並全測過關；未 push、未部署，待 Boss 登入 Wrangler 並確認部署）
 Branch: main
-Last verified implementation commit: 見本機最新 [dahey] v4.0.1 commit（`git log -1`）
+Last verified implementation commit: 見本機最新 [dahey] v4.1.0 commit（`git log -1`）
 Last published commit: 758ee97
+
+## v4.1.0 私有 Cloudflare Pages 直傳與個人全曲自動併入（本機完工，未部署）
+
+- **架構轉向（不經公開 GitHub）**：改走 `bunx wrangler pages deploy` 本機直傳至私有 Cloudflare Pages（搭配 Cloudflare Access Email 白名單只給 Boss 與 1–2 位朋友存取），`.gitignore` 排除 `local-songbooks/` 與 `dist/`。
+- **全曲與音檔自動化工具**：
+  - `tools/build_personal_songbook.py`：解析 `local-songbooks/*.txt`（支援 `@id`/`@title`/`@album`/`@year`/`@level`/`@difficulty`/`@tags` 與 `[Section]`/`韓文 | 中文`），產出可自動併入主歌單的 `songs-pack.js` 及 Sarah／Olivia／Emily 三女聲 `manifest.js`＋MP3（含 `--skip-tts` 乾跑模式與 Node/Bun 自動備援）。
+  - `tools/build_private_dist.py`：產出乾淨 `dist/`（不含 `.git`/測試檔/`tools`/`.md`/`.txt`），若有 `local-songbooks/` 則計算 build hash 並注入 `dist/index.html`、`dist/js/version.js`、`dist/sw.js` 離線快取清單，同時驗算 Cloudflare Pages 上限（`< 20,000` 檔、單檔 `< 25 MiB`）。
+  - `tools/deploy_cf_pages.ps1`（UTF-8 BOM）與 `PRIVATE_DEPLOY.md`：提供一鍵建置並直傳至 `korean-hangul-private`（及 Cloudflare Access 上鎖說明）。
+- **前端整合與 Cloudflare Access 防護（`v4.1.0`）**：
+  - `js/audio-player.js` 與 `js/kpop-ui.js`：`getAllSongs()` 自動合併內建 15 首與 `HANGUL_LOCAL_SONGS`（同歌名／`id` 以全曲取代並標示「全曲」標籤與篩選鈕），「我的整首歌詞課本」新增「📂 匯入 .txt 歌詞」按鈕（含 `@meta` 跳過），`loadLocalPack()` 同時支援載入全曲與音檔包。
+  - `sw.js` 動態快取限制 `response.type === 'basic'` 防 opaque 重導污染；`index.html` `<link rel="manifest">` 加 `crossorigin="use-credentials"` 支援 Access Cookie。
+- **驗收（僅本機、未部署／未 push）**：
+  - `node --check`、`py_compile` 與 5 支 Node 測試全數 PASS。
+  - `build_private_dist.py --skip-tts` 乾跑實測產出 2,369 檔 / 16.23 MB（無 `.git`/`.test.`/`tools`/`.txt`），Chromium 實測 `全曲` badge 與篩選 PASS（0 error / 0 404）；清掉測試暫存後 `--no-local` 輸出乾淨 `dist/`（2,367 檔）。
+  - Playwright 完整煙霧（390×844 ＋ 1280×720）包含 `.txt` 檔案匯入、15 首滑鼠點擊與拖曳皆 PASS；`chrome-headless-shell_count=0`。
+  - `bunx wrangler --version` 為 `4.176.0`；`bunx wrangler whoami` 目前為未登入（需 Boss 執行 `bunx wrangler login`）。
 
 ## v4.0.1 歌單點擊修復（本機完工，未 push）
 

@@ -40,7 +40,14 @@
     return (STATIC_TTS && STATIC_TTS.previewText) || DEFAULT_PREVIEW_TEXT;
   }
 
-  // 依序查主教材 manifest 與本機個人歌本 manifest（均只用選定之內建女聲）
+  // 依序查主教材 manifest 與本機個人歌本 manifest（動態讀 global 以便支援 dist/ 預注入）
+  function getLocalTts() {
+    if (!localTts && global.HANGUL_LOCAL_AUDIO) {
+      localTts = global.HANGUL_LOCAL_AUDIO;
+    }
+    return localTts;
+  }
+
   function getStaticAudioPath(text) {
     const key = String(text ?? '').trim();
     if (!key) return null;
@@ -48,8 +55,9 @@
       const entry = STATIC_TTS.texts[key];
       if (entry && entry[naturalVoice]) return entry[naturalVoice];
     }
-    if (localTts && localTts.texts) {
-      const localEntry = localTts.texts[key];
+    const local = getLocalTts();
+    if (local && local.texts) {
+      const localEntry = local.texts[key];
       if (localEntry && localEntry[naturalVoice]) return localEntry[naturalVoice];
     }
     return null;
@@ -209,7 +217,9 @@
     if (!el) return;
     if (STATIC_TTS_ENABLED) {
       const voice = STATIC_TTS.voices[naturalVoice];
-      const localNote = localTts ? '＋本機歌詞包' : '';
+      const hasLocalAudio = Boolean(getLocalTts());
+      const hasLocalSongs = Array.isArray(global.HANGUL_LOCAL_SONGS) && global.HANGUL_LOCAL_SONGS.length > 0;
+      const localNote = hasLocalAudio ? '＋本機歌詞包' : (hasLocalSongs ? '＋個人全曲包' : '');
       el.className = 'voice-status ok';
       el.textContent = `🎙️ ${voice.label} 內建女聲${localNote}｜全程離線自然發音`;
       if (preview) preview.disabled = false;
@@ -220,19 +230,30 @@
     if (preview) preview.disabled = true;
   }
 
-  // 只有網址帶 ?local=1 或使用者手動點擊時才載入本機語音包，正常造訪零 404
-  function loadLocalPack() {
+  function loadScriptOnce(src) {
     return new Promise(resolve => {
-      if (localTts) { resolve(true); return; }
       const script = document.createElement('script');
-      script.src = 'local-songbooks/manifest.js?t=' + Date.now();
-      script.onload = () => {
-        localTts = global.HANGUL_LOCAL_AUDIO || null;
-        updateVoiceStatus();
-        resolve(Boolean(localTts));
-      };
+      script.src = src + '?t=' + Date.now();
+      script.onload = () => resolve(true);
       script.onerror = () => resolve(false);
       document.head.appendChild(script);
+    });
+  }
+
+  // 只有網址帶 ?local=1 或使用者手動點擊時才載入本機語音包與全曲包，正常造訪零 404
+  function loadLocalPack() {
+    const hasAudioPack = Boolean(getLocalTts());
+    const hasSongsPack = Array.isArray(global.HANGUL_LOCAL_SONGS) && global.HANGUL_LOCAL_SONGS.length > 0;
+    if (hasAudioPack && hasSongsPack) return Promise.resolve(true);
+
+    const tasks = [];
+    if (!hasAudioPack) tasks.push(loadScriptOnce('local-songbooks/manifest.js'));
+    if (!hasSongsPack) tasks.push(loadScriptOnce('local-songbooks/songs-pack.js'));
+    return Promise.all(tasks).then(() => {
+      localTts = global.HANGUL_LOCAL_AUDIO || null;
+      updateVoiceStatus();
+      const loadedSongs = Array.isArray(global.HANGUL_LOCAL_SONGS) && global.HANGUL_LOCAL_SONGS.length > 0;
+      return Boolean(localTts || loadedSongs);
     });
   }
 
